@@ -1,0 +1,76 @@
+<!DOCTYPE html><html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Alfie Cavapoo Jump</title>
+<style>
+  body {
+    margin: 0;
+    background: skyblue;
+    overflow: hidden;
+    font-family: sans-serif;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+  }
+  canvas {
+    display: block;
+    background: linear-gradient(skyblue, lightgreen);
+    width: 100vw;
+    height: 100vh;
+  }
+</style>
+</head>
+<body>
+<canvas id="gameCanvas"></canvas>
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+resizeCanvas();let gravity = 0.6; let jumpStrength = -12; let obstacles = []; let frisbees = []; let score = 0; let gameOver = false; let speed = 6; let frameCount = 0; let dogImg = new Image(); let frisbeeImg = new Image(); dogImg.src = 'https://i.ibb.co/ZJ2QbD2/dog-placeholder.png'; frisbeeImg.src = 'https://i.ibb.co/m4Q6m4n/frisbee.png';
+
+let dog = { x: 50, y: canvas.height - 150, width: canvas.width * 0.12, height: canvas.width * 0.12, velY: 0, onGround: true };
+
+function spawnObstacle() { const height = 50 + Math.random() * 50; obstacles.push({ x: canvas.width, y: canvas.height - height - 70, width: canvas.width * 0.07, height: height }); }
+
+function spawnFrisbee() { frisbees.push({ x: canvas.width, y: canvas.height - 200 - Math.random() * 150, width: canvas.width * 0.06, height: canvas.width * 0.03 }); }
+
+function update() { if (gameOver) return;
+
+frameCount++; score += 0.05; if (frameCount % 500 === 0) speed += 0.5; if (frameCount % 90 === 0) spawnObstacle(); if (frameCount % 300 === 0) spawnFrisbee();
+
+dog.velY += gravity; dog.y += dog.velY; if (dog.y + dog.height >= canvas.height - 70) { dog.y = canvas.height - dog.height - 70; dog.velY = 0; dog.onGround = true; }
+
+obstacles.forEach((obs, i) => { obs.x -= speed; if (obs.x + obs.width < 0) obstacles.splice(i, 1); });
+
+frisbees.forEach((fris, i) => { fris.x -= speed; if (fris.x + fris.width < 0) frisbees.splice(i, 1); });
+
+obstacles.forEach(obs => { if (dog.x < obs.x + obs.width && dog.x + dog.width > obs.x && dog.y < obs.y + obs.height && dog.y + dog.height > obs.y) { gameOver = true; } });
+
+frisbees.forEach((fris, i) => { if (dog.x < fris.x + fris.width && dog.x + dog.width > fris.x && dog.y < fris.y + fris.height && dog.y + dog.height > fris.y) { score += 10; frisbees.splice(i, 1); } }); }
+
+function draw() { ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+ctx.fillStyle = 'green'; ctx.fillRect(0, canvas.height - 70, canvas.width, 70); ctx.drawImage(dogImg, dog.x, dog.y, dog.width, dog.height);
+
+ctx.fillStyle = 'brown'; obstacles.forEach(obs => ctx.fillRect(obs.x, obs.y, obs.width, obs.height));
+
+frisbees.forEach(fris => ctx.drawImage(frisbeeImg, fris.x, fris.y, fris.width, fris.height));
+
+ctx.fillStyle = 'black'; ctx.font = ${canvas.width * 0.05}px Arial; ctx.fillText('Score: ' + Math.floor(score), 20, 50);
+
+if (gameOver) { ctx.fillStyle = 'red'; ctx.font = ${canvas.width * 0.1}px Arial; ctx.fillText('Game Over!', canvas.width / 2 - canvas.width * 0.25, canvas.height / 2); } }
+
+function gameLoop() { update(); draw(); requestAnimationFrame(gameLoop); }
+
+function jump() { if (dog.onGround) { dog.velY = jumpStrength; dog.onGround = false; } }
+
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+
+canvas.addEventListener('mousedown', jump); canvas.addEventListener('touchstart', e => { e.preventDefault(); jump(); }, { passive: false });
+
+window.addEventListener('resize', () => { resizeCanvas(); dog.width = canvas.width * 0.12; dog.height = canvas.width * 0.12; });
+
+gameLoop(); </script>
+
+</body>
+</html>
